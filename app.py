@@ -7,18 +7,24 @@ import seaborn as sns
 import joblib
 from huggingface_hub import hf_hub_download
 
-# Page configuration
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
+
 st.set_page_config(
     page_title="Bank Marketing AI Dashboard",
     page_icon="🏦",
     layout="wide"
 )
 
-# Hugging Face model repository
+# ==========================================
+# 2. LOAD TRAINED MODEL
+# ==========================================
+
 REPO_ID = "Nusmusshakibdorlov/bank-marketing-subscription-prediction"
 MODEL_FILENAME = "bank_marketing_model.joblib"
 
-# Load trained model
+
 @st.cache_resource
 def load_model():
     model_path = hf_hub_download(
@@ -27,9 +33,13 @@ def load_model():
     )
     return joblib.load(model_path)
 
+
 model = load_model()
 
-# Custom dashboard styling
+# ==========================================
+# 3. DASHBOARD STYLING
+# ==========================================
+
 st.markdown("""
 <style>
 .main-title {
@@ -43,7 +53,10 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Dashboard header
+# ==========================================
+# 4. DASHBOARD HEADER
+# ==========================================
+
 st.markdown(
     '<p class="main-title">🏦 Bank Marketing AI Dashboard</p>',
     unsafe_allow_html=True
@@ -56,7 +69,10 @@ st.markdown(
 
 st.divider()
 
-# Project overview
+# ==========================================
+# 5. PROJECT OVERVIEW
+# ==========================================
+
 st.subheader("Project Overview")
 
 st.write(
@@ -71,7 +87,10 @@ st.info(
     "basis for customer decisions."
 )
 
-# Model performance
+# ==========================================
+# 6. MODEL PERFORMANCE
+# ==========================================
+
 st.subheader("Model Performance")
 
 col1, col2, col3, col4 = st.columns(4)
@@ -82,18 +101,24 @@ col3.metric("Recall", "56.52%")
 col4.metric("ROC-AUC", "0.8015")
 
 st.caption(
-    "Results obtained from the held-out test dataset."
+    "Performance results from the held-out test dataset."
 )
 
 st.divider()
 
-# Dashboard navigation
+# ==========================================
+# 7. DASHBOARD TABS
+# ==========================================
+
 tab1, tab2 = st.tabs([
     "Customer Prediction",
     "Model Evaluation"
 ])
 
-# Customer prediction tab
+# ==========================================
+# 8. CUSTOMER PREDICTION
+# ==========================================
+
 with tab1:
 
     st.subheader("Customer Information")
@@ -105,14 +130,20 @@ with tab1:
         with col1:
 
             age = st.number_input(
-                "Age", min_value=18, max_value=100, value=35
+                "Age",
+                min_value=18,
+                max_value=100,
+                value=35
             )
 
             job = st.selectbox(
                 "Job",
-                ["admin.", "blue-collar", "entrepreneur", "housemaid",
-                 "management", "retired", "self-employed", "services",
-                 "student", "technician", "unemployed", "unknown"]
+                [
+                    "admin.", "blue-collar", "entrepreneur",
+                    "housemaid", "management", "retired",
+                    "self-employed", "services", "student",
+                    "technician", "unemployed", "unknown"
+                ]
             )
 
             marital = st.selectbox(
@@ -126,21 +157,25 @@ with tab1:
             )
 
             default = st.selectbox(
-                "Credit in Default", ["no", "yes"]
+                "Credit in Default",
+                ["no", "yes"]
             )
 
             balance = st.number_input(
-                "Account Balance", value=1000
+                "Account Balance",
+                value=1000
             )
 
             housing = st.selectbox(
-                "Housing Loan", ["yes", "no"]
+                "Housing Loan",
+                ["yes", "no"]
             )
 
         with col2:
 
             loan = st.selectbox(
-                "Personal Loan", ["yes", "no"]
+                "Personal Loan",
+                ["yes", "no"]
             )
 
             contact = st.selectbox(
@@ -150,32 +185,43 @@ with tab1:
 
             day = st.number_input(
                 "Last Contact Day",
-                min_value=1, max_value=31, value=15
+                min_value=1,
+                max_value=31,
+                value=15
             )
 
             day_of_week = st.number_input(
                 "Day of Week",
-                min_value=1, max_value=31, value=15
+                min_value=1,
+                max_value=31,
+                value=15
             )
 
             month = st.selectbox(
                 "Last Contact Month",
-                ["jan", "feb", "mar", "apr", "may", "jun",
-                 "jul", "aug", "sep", "oct", "nov", "dec"]
+                [
+                    "jan", "feb", "mar", "apr",
+                    "may", "jun", "jul", "aug",
+                    "sep", "oct", "nov", "dec"
+                ]
             )
 
             campaign = st.number_input(
                 "Contacts During This Campaign",
-                min_value=1, value=1
+                min_value=1,
+                value=1
             )
 
             pdays = st.number_input(
                 "Days Since Previous Contact (-1 if never contacted)",
-                min_value=-1, value=-1
+                min_value=-1,
+                value=-1
             )
 
             previous = st.number_input(
-                "Previous Contacts", min_value=0, value=0
+                "Previous Contacts",
+                min_value=0,
+                value=0
             )
 
             poutcome = st.selectbox(
@@ -187,6 +233,8 @@ with tab1:
             "Predict Subscription",
             use_container_width=True
         )
+
+    # Prediction result
 
     if submitted:
 
@@ -210,6 +258,7 @@ with tab1:
         }])
 
         prediction = model.predict(input_data)[0]
+
         probability = model.predict_proba(input_data)[0][1]
 
         st.divider()
@@ -218,12 +267,14 @@ with tab1:
         col1, col2 = st.columns(2)
 
         with col1:
+
             if prediction == "yes":
                 st.success("Predicted: May Subscribe")
             else:
                 st.warning("Predicted: May Not Subscribe")
 
         with col2:
+
             st.metric(
                 "Subscription Probability",
                 f"{probability:.2%}"
@@ -236,7 +287,10 @@ with tab1:
             "of customer behaviour."
         )
 
-# Model evaluation tab
+# ==========================================
+# 9. MODEL EVALUATION
+# ==========================================
+
 with tab2:
 
     st.subheader("Test Dataset Performance")
@@ -268,7 +322,9 @@ with tab2:
 
     st.subheader("Performance Metrics")
 
-    fig, ax = plt.subplots(figsize=(9, 4))
+    # Compact performance graph
+
+    fig, ax = plt.subplots(figsize=(6, 3))
 
     sns.barplot(
         data=metrics,
@@ -278,10 +334,34 @@ with tab2:
     )
 
     ax.set_ylim(0, 1)
-    ax.set_ylabel("Score")
-    ax.set_title("Tuned Random Forest Performance")
 
-    st.pyplot(fig)
+    ax.set_ylabel("Score", fontsize=9)
+
+    ax.set_xlabel("")
+
+    ax.set_title(
+        "Tuned Random Forest Performance",
+        fontsize=11
+    )
+
+    ax.tick_params(
+        axis="x",
+        labelrotation=25,
+        labelsize=8
+    )
+
+    ax.tick_params(
+        axis="y",
+        labelsize=8
+    )
+
+    fig.tight_layout()
+
+    st.pyplot(
+        fig,
+        use_container_width=False
+    )
+
     plt.close(fig)
 
     st.info(
@@ -289,7 +369,10 @@ with tab2:
         "and PR-AUC of 0.4454 on the held-out test dataset."
     )
 
-# Footer
+# ==========================================
+# 10. FOOTER
+# ==========================================
+
 st.divider()
 
 st.caption(

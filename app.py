@@ -7,7 +7,6 @@ import seaborn as sns
 import joblib
 
 from huggingface_hub import hf_hub_download
-from sklearn.metrics import roc_curve, roc_auc_score
 
 # =====================================================
 # 1. PAGE CONFIGURATION
@@ -21,7 +20,7 @@ st.set_page_config(
 )
 
 # =====================================================
-# 2. PROFESSIONAL DESIGN
+# 2. PROFESSIONAL DASHBOARD STYLING
 # =====================================================
 
 st.markdown("""
@@ -59,45 +58,38 @@ html, body, [class*="css"] {
     font-size: 14px;
 }
 
-.section-title {
-    font-size: 21px;
-    font-weight: 700;
-    color: #f8fafc;
-    margin-top: 15px;
-}
-
 .metric-card {
     background: linear-gradient(145deg, #17243b, #111c31);
     border: 1px solid #263449;
     border-radius: 14px;
-    padding: 20px;
-    min-height: 120px;
+    padding: 25px;
+    min-height: 145px;
 }
 
 .metric-label {
     color: #94a3b8;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .metric-value {
     color: #f8fafc;
-    font-size: 29px;
+    font-size: 36px;
     font-weight: 800;
-    margin-top: 9px;
+    margin-top: 12px;
 }
 
 .metric-description {
     color: #38bdf8;
-    font-size: 12px;
-    margin-top: 5px;
+    font-size: 13px;
+    margin-top: 7px;
 }
 
 .info-card {
     background-color: #17243b;
     border: 1px solid #263449;
     border-radius: 14px;
-    padding: 20px;
+    padding: 22px;
 }
 
 div[data-testid="stForm"] {
@@ -130,7 +122,7 @@ hr {
 """, unsafe_allow_html=True)
 
 # =====================================================
-# 3. LOAD MODEL
+# 3. LOAD TRAINED MODEL
 # =====================================================
 
 REPO_ID = "Nusmusshakibdorlov/bank-marketing-subscription-prediction"
@@ -139,21 +131,24 @@ MODEL_FILENAME = "bank_marketing_model.joblib"
 
 @st.cache_resource
 def load_model():
-    path = hf_hub_download(
+
+    model_path = hf_hub_download(
         repo_id=REPO_ID,
         filename=MODEL_FILENAME
     )
-    return joblib.load(path)
+
+    return joblib.load(model_path)
 
 
 try:
     model = load_model()
+
 except Exception as e:
     st.error(f"Unable to load model: {e}")
     st.stop()
 
 # =====================================================
-# 4. MODEL RESULTS
+# 4. MODEL PERFORMANCE RESULTS
 # =====================================================
 
 accuracy = 0.8488
@@ -169,7 +164,21 @@ confusion_matrix = np.array([
 ])
 
 # =====================================================
-# 5. SIDEBAR NAVIGATION
+# 5. REUSABLE METRIC CARD
+# =====================================================
+
+def metric_card(label, value, description):
+
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-label">{label}</div>
+        <div class="metric-value">{value}</div>
+        <div class="metric-description">{description}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+# =====================================================
+# 6. SIDEBAR NAVIGATION
 # =====================================================
 
 with st.sidebar:
@@ -209,7 +218,7 @@ with st.sidebar:
     st.caption("MSc Artificial Intelligence Portfolio")
 
 # =====================================================
-# 6. HEADER
+# 7. MAIN HEADER
 # =====================================================
 
 st.markdown(
@@ -225,64 +234,139 @@ st.markdown(
 st.divider()
 
 # =====================================================
-# 7. REUSABLE KPI CARD
-# =====================================================
-
-def metric_card(label, value, description):
-
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">{label}</div>
-        <div class="metric-value">{value}</div>
-        <div class="metric-description">{description}</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-# =====================================================
 # 8. DASHBOARD OVERVIEW
 # =====================================================
 
 if page == "Dashboard Overview":
 
-    st.markdown(
-        '<div class="section-title">Performance Overview</div>',
-        unsafe_allow_html=True
+    st.markdown("## Model Performance Overview")
+
+    st.caption(
+        "Tuned Random Forest | Held-out test dataset | 9,043 observations"
     )
 
-    st.write(
-        "An overview of the predictive performance of the "
-        "tuned Random Forest classification model."
-    )
+    # First row of KPI cards
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(3, gap="large")
 
     with c1:
-        metric_card("ACCURACY", "84.88%", "Overall correct predictions")
+        metric_card(
+            "ACCURACY",
+            "84.88%",
+            "Overall correct predictions"
+        )
 
     with c2:
-        metric_card("PRECISION", "39.73%", "Positive prediction precision")
+        metric_card(
+            "PRECISION",
+            "39.73%",
+            "Positive prediction precision"
+        )
 
     with c3:
-        metric_card("RECALL", "56.52%", "Positive cases identified")
+        metric_card(
+            "RECALL",
+            "56.52%",
+            "Positive cases identified"
+        )
 
-    c4, c5, c6 = st.columns(3)
+    st.write("")
+
+    # Second row of KPI cards
+
+    c4, c5, c6 = st.columns(3, gap="large")
 
     with c4:
-        metric_card("F1 SCORE", "46.66%", "Precision-recall balance")
+        metric_card(
+            "F1 SCORE",
+            "46.66%",
+            "Precision-recall balance"
+        )
 
     with c5:
-        metric_card("ROC-AUC", "0.8015", "Discrimination performance")
+        metric_card(
+            "ROC-AUC",
+            "0.8015",
+            "Classification discrimination"
+        )
 
     with c6:
-        metric_card("PR-AUC", "0.4454", "Precision-recall performance")
+        metric_card(
+            "PR-AUC",
+            "0.4454",
+            "Precision-recall performance"
+        )
 
     st.divider()
 
-    left, right = st.columns([1.15, 0.85])
+    # =================================================
+    # MODEL EVALUATION CHARTS
+    # =================================================
+
+    st.markdown("## Model Evaluation")
+
+    left, right = st.columns(2, gap="large")
+
+    # Confusion Matrix
 
     with left:
 
-        st.markdown("### Model Performance")
+        st.markdown("### Confusion Matrix")
+
+        fig, ax = plt.subplots(figsize=(7, 5))
+
+        fig.patch.set_facecolor("#111c31")
+        ax.set_facecolor("#111c31")
+
+        sns.heatmap(
+            confusion_matrix,
+            annot=True,
+            fmt=",",
+            cmap="Blues",
+            linewidths=2,
+            linecolor="#263449",
+            xticklabels=["No Subscription", "Subscription"],
+            yticklabels=["No Subscription", "Subscription"],
+            annot_kws={
+                "size": 16,
+                "weight": "bold"
+            },
+            cbar=False,
+            ax=ax
+        )
+
+        ax.set_xlabel(
+            "Predicted Class",
+            color="white",
+            fontsize=12
+        )
+
+        ax.set_ylabel(
+            "Actual Class",
+            color="white",
+            fontsize=12
+        )
+
+        ax.set_title(
+            "Classification Results",
+            color="white",
+            fontsize=15,
+            pad=18
+        )
+
+        ax.tick_params(colors="white", labelsize=10)
+
+        fig.tight_layout()
+
+        st.pyplot(fig, use_container_width=True)
+
+        plt.close(fig)
+
+    # Performance Chart
+
+    with right:
+
+        st.markdown("### Performance Metrics")
 
         metrics = pd.DataFrame({
             "Metric": [
@@ -303,7 +387,7 @@ if page == "Dashboard Overview":
             ]
         })
 
-        fig, ax = plt.subplots(figsize=(7, 4))
+        fig, ax = plt.subplots(figsize=(7, 5))
 
         fig.patch.set_facecolor("#111c31")
         ax.set_facecolor("#111c31")
@@ -311,27 +395,30 @@ if page == "Dashboard Overview":
         bars = ax.barh(
             metrics["Metric"],
             metrics["Score"],
-            color="#38bdf8",
-            height=0.55
+            height=0.6,
+            color="#38bdf8"
         )
 
         ax.set_xlim(0, 1)
 
-        ax.tick_params(colors="#cbd5e1", labelsize=9)
-        ax.xaxis.label.set_color("#cbd5e1")
-        ax.title.set_color("#f8fafc")
+        ax.set_title(
+            "Model Performance Comparison",
+            color="white",
+            fontsize=15,
+            pad=18
+        )
+
+        ax.tick_params(colors="white", labelsize=10)
 
         for spine in ax.spines.values():
             spine.set_visible(False)
 
-        ax.set_title("Evaluation Metrics", color="white", pad=15)
-
         ax.bar_label(
             bars,
-            fmt="%.3f",
-            padding=5,
+            fmt="%.4f",
+            padding=6,
             color="white",
-            fontsize=9
+            fontsize=10
         )
 
         ax.grid(axis="x", alpha=0.15)
@@ -340,48 +427,56 @@ if page == "Dashboard Overview":
         fig.tight_layout()
 
         st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
 
-    with right:
-
-        st.markdown("### Classification Results")
-
-        fig, ax = plt.subplots(figsize=(5, 4))
-
-        fig.patch.set_facecolor("#111c31")
-        ax.set_facecolor("#111c31")
-
-        sns.heatmap(
-            confusion_matrix,
-            annot=True,
-            fmt="d",
-            cmap="Blues",
-            linewidths=2,
-            linecolor="#111c31",
-            xticklabels=["No", "Yes"],
-            yticklabels=["No", "Yes"],
-            annot_kws={"size": 13},
-            ax=ax
-        )
-
-        ax.set_xlabel("Predicted", color="white")
-        ax.set_ylabel("Actual", color="white")
-        ax.set_title("Confusion Matrix", color="white", pad=15)
-
-        ax.tick_params(colors="white")
-
-        fig.tight_layout()
-
-        st.pyplot(fig, use_container_width=True)
         plt.close(fig)
 
     st.divider()
 
-    st.markdown("### Key Model Insights")
+    # =================================================
+    # CLASSIFICATION BREAKDOWN
+    # =================================================
 
-    a, b = st.columns(2)
+    st.markdown("## Classification Results Breakdown")
+
+    results = pd.DataFrame({
+        "Classification": [
+            "True Negative",
+            "False Positive",
+            "False Negative",
+            "True Positive"
+        ],
+        "Count": [
+            7078,
+            907,
+            460,
+            598
+        ],
+        "Interpretation": [
+            "Correctly predicted No",
+            "Incorrectly predicted Yes",
+            "Missed subscription",
+            "Correctly predicted Yes"
+        ]
+    })
+
+    st.dataframe(
+        results,
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.divider()
+
+    # =================================================
+    # KEY INSIGHTS
+    # =================================================
+
+    st.markdown("## Key Model Insights")
+
+    a, b = st.columns(2, gap="large")
 
     with a:
+
         st.markdown("""
         <div class="info-card">
             <h4>Model Strength</h4>
@@ -394,13 +489,14 @@ if page == "Dashboard Overview":
         """, unsafe_allow_html=True)
 
     with b:
+
         st.markdown("""
         <div class="info-card">
             <h4>Model Limitation</h4>
             <p>
             The positive-class precision is 39.73%.
-            This highlights the need to consider false positives
-            when interpreting predictions.
+            This highlights the importance of considering
+            false positives when interpreting predictions.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -411,11 +507,10 @@ if page == "Dashboard Overview":
 
 elif page == "Customer Prediction":
 
-    st.markdown("### Customer Subscription Prediction")
+    st.markdown("## Customer Subscription Prediction")
 
-    st.write(
-        "Enter customer information to obtain a prediction "
-        "from the trained Random Forest model."
+    st.caption(
+        "Enter customer information to generate a model prediction."
     )
 
     with st.form("prediction_form"):
@@ -424,10 +519,13 @@ elif page == "Customer Prediction":
 
         with col1:
 
-            st.markdown("#### Personal Information")
+            st.markdown("### Personal Information")
 
             age = st.number_input(
-                "Age", 18, 100, 35
+                "Age",
+                min_value=18,
+                max_value=100,
+                value=35
             )
 
             job = st.selectbox(
@@ -451,23 +549,27 @@ elif page == "Customer Prediction":
             )
 
             balance = st.number_input(
-                "Account Balance", value=1000
+                "Account Balance",
+                value=1000
             )
 
             default = st.selectbox(
-                "Credit in Default", ["no", "yes"]
+                "Credit in Default",
+                ["no", "yes"]
             )
 
             housing = st.selectbox(
-                "Housing Loan", ["yes", "no"]
+                "Housing Loan",
+                ["yes", "no"]
             )
 
         with col2:
 
-            st.markdown("#### Campaign Information")
+            st.markdown("### Campaign Information")
 
             loan = st.selectbox(
-                "Personal Loan", ["yes", "no"]
+                "Personal Loan",
+                ["yes", "no"]
             )
 
             contact = st.selectbox(
@@ -476,11 +578,17 @@ elif page == "Customer Prediction":
             )
 
             day = st.number_input(
-                "Last Contact Day", 1, 31, 15
+                "Last Contact Day",
+                min_value=1,
+                max_value=31,
+                value=15
             )
 
             day_of_week = st.number_input(
-                "Day of Week", 1, 31, 15
+                "Day of Week",
+                min_value=1,
+                max_value=31,
+                value=15
             )
 
             month = st.selectbox(
@@ -547,15 +655,18 @@ elif page == "Customer Prediction":
 
         st.divider()
 
-        st.markdown("### Prediction Results")
+        st.markdown("## Prediction Results")
 
         left, right = st.columns(2)
 
         with left:
 
             if prediction == "yes":
+
                 st.success("Prediction: May Subscribe")
+
             else:
+
                 st.warning("Prediction: May Not Subscribe")
 
         with right:
@@ -573,100 +684,176 @@ elif page == "Customer Prediction":
         )
 
 # =====================================================
-# 10. MODEL EVALUATION
+# 10. MODEL EVALUATION PAGE
 # =====================================================
 
 elif page == "Model Evaluation":
 
-    st.markdown("### Detailed Model Evaluation")
+    st.markdown("## Detailed Model Evaluation")
 
-    st.write(
+    st.caption(
         "Evaluation results from the held-out test dataset."
     )
 
-    left, right = st.columns(2)
+    # Large evaluation KPI cards
 
-    with left:
+    c1, c2, c3 = st.columns(3, gap="large")
 
-        st.markdown("#### Confusion Matrix")
+    with c1:
+        metric_card("ACCURACY", "84.88%", "Overall performance")
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+    with c2:
+        metric_card("ROC-AUC", "0.8015", "Discrimination ability")
 
-        fig.patch.set_facecolor("#111c31")
-        ax.set_facecolor("#111c31")
+    with c3:
+        metric_card("PR-AUC", "0.4454", "Precision-recall area")
 
-        sns.heatmap(
-            confusion_matrix,
-            annot=True,
-            fmt="d",
-            cmap="Blues",
-            xticklabels=["Predicted No", "Predicted Yes"],
-            yticklabels=["Actual No", "Actual Yes"],
-            ax=ax
-        )
+    st.divider()
 
-        ax.set_xlabel("Predicted Label", color="white")
-        ax.set_ylabel("Actual Label", color="white")
-        ax.set_title("Confusion Matrix", color="white")
+    # Confusion matrix
 
-        ax.tick_params(colors="white")
+    st.markdown("### Confusion Matrix")
 
-        fig.tight_layout()
+    fig, ax = plt.subplots(figsize=(8, 6))
 
-        st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
+    fig.patch.set_facecolor("#111c31")
+    ax.set_facecolor("#111c31")
 
-    with right:
+    sns.heatmap(
+        confusion_matrix,
+        annot=True,
+        fmt=",",
+        cmap="Blues",
+        linewidths=2,
+        linecolor="#263449",
+        xticklabels=["Predicted No", "Predicted Yes"],
+        yticklabels=["Actual No", "Actual Yes"],
+        annot_kws={
+            "size": 18,
+            "weight": "bold"
+        },
+        cbar=False,
+        ax=ax
+    )
 
-        st.markdown("#### Evaluation Metrics")
+    ax.set_xlabel("Predicted Label", color="white", fontsize=13)
+    ax.set_ylabel("Actual Label", color="white", fontsize=13)
 
-        metrics = pd.DataFrame({
-            "Metric": [
-                "Accuracy",
-                "Precision",
-                "Recall",
-                "F1 Score",
-                "ROC-AUC",
-                "PR-AUC"
-            ],
-            "Score": [
-                accuracy,
-                precision,
-                recall,
-                f1_score,
-                roc_auc,
-                pr_auc
-            ]
-        })
+    ax.set_title(
+        "Tuned Random Forest Classification Results",
+        color="white",
+        fontsize=16,
+        pad=20
+    )
 
-        st.dataframe(
-            metrics,
-            hide_index=True,
-            use_container_width=True
-        )
+    ax.tick_params(colors="white", labelsize=11)
+
+    fig.tight_layout()
+
+    st.pyplot(fig, use_container_width=True)
+
+    plt.close(fig)
+
+    st.divider()
+
+    # Performance table
+
+    st.markdown("### Performance Metrics")
+
+    evaluation = pd.DataFrame({
+        "Metric": [
+            "Accuracy",
+            "Precision",
+            "Recall",
+            "F1 Score",
+            "ROC-AUC",
+            "PR-AUC"
+        ],
+        "Score": [
+            accuracy,
+            precision,
+            recall,
+            f1_score,
+            roc_auc,
+            pr_auc
+        ]
+    })
+
+    st.dataframe(
+        evaluation,
+        hide_index=True,
+        use_container_width=True
+    )
+
+    # Performance chart
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    fig.patch.set_facecolor("#111c31")
+    ax.set_facecolor("#111c31")
+
+    bars = ax.barh(
+        evaluation["Metric"],
+        evaluation["Score"],
+        color="#38bdf8",
+        height=0.6
+    )
+
+    ax.set_xlim(0, 1)
+
+    ax.set_title(
+        "Performance Metrics Comparison",
+        color="white",
+        fontsize=16,
+        pad=20
+    )
+
+    ax.tick_params(colors="white", labelsize=11)
+
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+    ax.bar_label(
+        bars,
+        fmt="%.4f",
+        padding=7,
+        color="white",
+        fontsize=11
+    )
+
+    ax.grid(axis="x", alpha=0.15)
+    ax.set_axisbelow(True)
+
+    fig.tight_layout()
+
+    st.pyplot(fig, use_container_width=True)
+
+    plt.close(fig)
+
+    st.divider()
+
+    # Classification interpretation
+
+    st.markdown("### Classification Results Breakdown")
+
+    st.write("""
+    | Classification | Count | Meaning |
+    |---|---:|---|
+    | True Negative | 7,078 | Correctly predicted no subscription |
+    | False Positive | 907 | Predicted subscription, but actual outcome was no |
+    | False Negative | 460 | Missed an actual subscription |
+    | True Positive | 598 | Correctly predicted subscription |
+    """)
 
     st.divider()
 
     st.markdown("### ROC Curve")
 
     st.info(
-        "The ROC-AUC is verified at 0.8015. "
-        "To display the actual ROC curve, export the FPR and TPR "
-        "arrays from your Colab notebook and add them to the app."
+        "ROC-AUC is verified at 0.8015. "
+        "The full ROC curve will be displayed once the actual "
+        "FPR and TPR arrays are transferred from Google Colab."
     )
-
-    st.metric("ROC-AUC", "0.8015")
-
-    st.divider()
-
-    st.markdown("### Classification Interpretation")
-
-    st.write("""
-    - **True Negative:** 7,078 customers correctly predicted not to subscribe.
-    - **False Positive:** 907 customers predicted to subscribe who did not.
-    - **False Negative:** 460 customers predicted not to subscribe who did.
-    - **True Positive:** 598 customers correctly predicted to subscribe.
-    """)
 
 # =====================================================
 # 11. ABOUT PROJECT
@@ -674,17 +861,17 @@ elif page == "Model Evaluation":
 
 elif page == "About Project":
 
-    st.markdown("### About This Project")
+    st.markdown("## About This Project")
 
     st.write("""
     This project explores machine learning approaches for predicting
     whether bank customers will subscribe to a term deposit.
 
-    The project uses the UCI Bank Marketing dataset and compares
-    multiple classification algorithms.
+    It uses the UCI Bank Marketing dataset and compares multiple
+    classification algorithms.
     """)
 
-    st.markdown("#### Technical Details")
+    st.markdown("### Technical Details")
 
     st.write("""
     - Dataset: UCI Bank Marketing Dataset
@@ -696,7 +883,7 @@ elif page == "About Project":
     - Evaluation: Accuracy, Precision, Recall, F1, ROC-AUC and PR-AUC
     """)
 
-    st.markdown("#### Research Considerations")
+    st.markdown("### Research Considerations")
 
     st.write("""
     Call duration was excluded to avoid data leakage because it is
@@ -706,7 +893,7 @@ elif page == "About Project":
     alone is not sufficient to evaluate model quality.
     """)
 
-    st.markdown("#### Limitations")
+    st.markdown("### Limitations")
 
     st.write("""
     - Results depend on the dataset and its distribution.
@@ -722,8 +909,14 @@ elif page == "About Project":
 st.divider()
 
 st.markdown(
-    "<center style='color:#94a3b8;'>"
-    "BANK MARKETING INTELLIGENCE | MSc Artificial Intelligence Portfolio"
-    "</center>",
+    """
+    <center style="color:#94a3b8; font-size:12px;">
+    BANK MARKETING INTELLIGENCE
+    <br>
+    MSc Artificial Intelligence Portfolio Project
+    <br>
+    University of Kent
+    </center>
+    """,
     unsafe_allow_html=True
 )

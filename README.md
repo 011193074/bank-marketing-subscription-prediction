@@ -4,6 +4,11 @@ Comparative Machine Learning Study for Bank Marketing Subscription Prediction
 
 ## Project Overview
 A comparative machine learning study investigating how effectively different classification algorithms can predict whether a bank customer will subscribe to a term deposit.
+## 🚀 Live Demo
+
+Try the interactive application:
+
+[Bank Marketing Subscription Prediction](https://bank-marketing-subscription-prediction-wb7qyepyvfhkhmri4er8st.streamlit.app/)
 
 ## Research Question
 How effectively can different machine learning algorithms predict customer subscription outcomes, and which model provides the best balance between predictive performance and generalisation?

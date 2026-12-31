@@ -320,9 +320,47 @@ with tab2:
         use_container_width=True
     )
 
-    st.subheader("Performance Metrics")
+    # ======================================
+    # CONFUSION MATRIX
+    # ======================================
 
-    # Compact performance graph
+    st.subheader("Confusion Matrix")
+
+    confusion_matrix = np.array([
+        [7078, 907],
+        [460, 598]
+    ])
+
+    fig, ax = plt.subplots(figsize=(4, 3))
+
+    sns.heatmap(
+        confusion_matrix,
+        annot=True,
+        fmt="d",
+        cmap="Blues",
+        xticklabels=["Predicted No", "Predicted Yes"],
+        yticklabels=["Actual No", "Actual Yes"],
+        ax=ax
+    )
+
+    ax.set_xlabel("Predicted Label")
+    ax.set_ylabel("Actual Label")
+    ax.set_title("Tuned Random Forest Confusion Matrix")
+
+    fig.tight_layout()
+
+    st.pyplot(
+        fig,
+        use_container_width=False
+    )
+
+    plt.close(fig)
+
+    # ======================================
+    # PERFORMANCE GRAPH
+    # ======================================
+
+    st.subheader("Performance Metrics")
 
     fig, ax = plt.subplots(figsize=(6, 3))
 
@@ -334,9 +372,7 @@ with tab2:
     )
 
     ax.set_ylim(0, 1)
-
     ax.set_ylabel("Score", fontsize=9)
-
     ax.set_xlabel("")
 
     ax.set_title(
